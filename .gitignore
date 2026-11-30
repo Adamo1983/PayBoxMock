@@ -1,0 +1,18 @@
+## Compilazione
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+.idea/
+*.swp
+
+## Pacchetti
+*.nupkg
+packages/
+
+## Log e prove locali
+*.log
+TestResults/

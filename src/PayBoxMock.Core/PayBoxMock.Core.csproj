@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Il motore della VNE simulata (pagamenti, giacenze, resto), il server HTTP e il registro del
+    traffico. Niente interfaccia: la usano la finestra (PayBoxMock) e il collaudo (PayBoxMock.Prova).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>PayBoxMock.Core</RootNamespace>
+    <AssemblyName>PayBoxMock.Core</AssemblyName>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Client di prova che parla alla VNE (o a PayBoxMock) con il codice VERO di Giano:
+    AutomaticCashProtocol.cs, RestClient.cs e Common/*.cs sono compilati qui direttamente dal checkout
+    di GianoITA (sola lettura, niente copie), con il Newtonsoft.Json 6.0 che usa Giano. Gira su
+    .NET Framework 4.7 come Giano, quindi HttpWebRequest fa le stesse cose: Expect: 100-continue,
+    connessioni tenute aperte, timeout di 3 s.
+
+    Il percorso di GianoITA si cambia con -p:GianoDir=...  Senza GianoITA il progetto compila lo
+    stesso (con un avviso) ma il client non fa niente.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net47</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>ClienteGiano</RootNamespace>
+    <AssemblyName>ClienteGiano</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GianoDir Condition="'$(GianoDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\Programmi_x_Claude\GianoITA</GianoDir>
+    <VneDir>$(GianoDir)\Neo\AutomatedPaymentMachines\VneAutomaticCash</VneDir>
+    <NewtonsoftGiano>$(GianoDir)\ExternalReferences\JSON.NET\Json60r6\Net45\Newtonsoft.Json.dll</NewtonsoftGiano>
+    <GianoTrovato Condition="Exists('$(VneDir)\AutomaticCashProtocol.cs') And Exists('$(NewtonsoftGiano)')">true</GianoTrovato>
+    <DefineConstants Condition="'$(GianoTrovato)' == 'true'">$(DefineConstants);GIANO</DefineConstants>
+    <!-- Avvisi del codice di Giano, che qui non si tocca. -->
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0414;CS0649;CS1998</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(GianoTrovato)' == 'true'">
+    <Compile Include="$(VneDir)\AutomaticCashProtocol.cs" Link="Giano\AutomaticCashProtocol.cs" />
+    <Compile Include="$(VneDir)\RestClient.cs" Link="Giano\RestClient.cs" />
+    <Compile Include="$(VneDir)\Common\*.cs" Link="Giano\Common\%(Filename)%(Extension)" />
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(NewtonsoftGiano)</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+
+  <Target Name="AvvisoGianoMancante" BeforeTargets="CoreCompile" Condition="'$(GianoTrovato)' != 'true'">
+    <Warning Text="GianoITA non trovato in $(GianoDir): ClienteGiano si compila senza il protocollo di Giano e non fa niente. Indicare la cartella con -p:GianoDir=..." />
+  </Target>
+
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Collaudo automatico di PayBoxMock: il motore e il server girano qui dentro (sul prefisso di prova,
+    che non chiede prenotazioni), il cliente lo fa questo programma, e le richieste le manda
+    ClienteGiano.exe (.NET Framework, codice del protocollo di Giano).
+    Si lancia con: dotnet run, opzione project, cartella test/PayBoxMock.Prova (vedi il README).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>PayBoxMock.Prova</RootNamespace>
+    <AssemblyName>PayBoxMock.Prova</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PayBoxMock.Core\PayBoxMock.Core.csproj" />
+  </ItemGroup>
+
+</Project>
