@@ -51,7 +51,7 @@ public sealed partial class MainForm
         col.Controls.Add(Title("Erogatore"));
         col.Controls.Add(Row(Lbl("Tempo per dare il resto o restituire"), _tempoErogazione, Lbl("ms")));
         col.Controls.Add(Note(
-            "In questo tempo il pagamento resta pending con l'inserito oltre l'importo (Giano mostra «Ritira il resto»), " +
+            "In questo tempo il pagamento resta pending con l'inserito oltre l'importo (Giano mostra «Ritirare il resto...»), " +
             "oppure, dopo «Restituisci», pending finché la VNE ha reso. Con 0 la VNE chiude subito.", 620));
         col.Controls.Add(Row(_limita, _limite, Lbl("€ per volta (0 = l'erogatore non dà niente)")));
         col.Controls.Add(Note(

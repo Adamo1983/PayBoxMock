@@ -128,7 +128,7 @@ dalla finestra di test. Per l'avvio conta solo che non ci siano eccezioni: con u
 - Durante un pagamento Giano chiede lo stato ogni 500 ms circa. Ogni eccezione fa ritentare, fino a 5 volte di fila
   con 1 s di pausa (`VneAutomaticCashDevice.PollPendingPayment`); al quinto errore «Errore». Con la VNE che non
   risponde fa circa 20 s (5 × 3 s di timeout + 5 × 1 s).
-- Con `pending` e `inserted` maggiore di `amount` Giano mostra «Ritira il resto»: la VNE sta dando il resto.
+- Con `pending` e `inserted` maggiore di `amount` Giano mostra «Ritirare il resto...»: la VNE sta dando il resto.
 
 ### 3, annullo
 
@@ -218,7 +218,7 @@ Con `ApmPreservePendingPayments` spento:
 | caso | cosa risponde la VNE | cosa fa Giano |
 |---|---|---|
 | pagato | `completed` | «Pagamento completato», chiude da solo dopo 2 s; logout |
-| pagato con resto | `pending` con `inserted` > `amount`, poi `completed` | «Ritira il resto», poi come sopra |
+| pagato con resto | `pending` con `inserted` > `amount`, poi `completed` | «Ritirare il resto...», poi come sopra |
 | resto non disponibile | `notCompleted`, `rest` < `inserted - amount` | «Resto non disponibile» con la cifra che manca; smette di interrogare; solo OK |
 | «Annulla» prima dei soldi | 3 con `payment_status` 1; poi `deleted` | «Pagamento annullato», chiude; logout |
 | «Restituisci», resa completa | 3 con `payment_status` 2; poi `returned`, `rest` = `inserted` | «Pagamento annullato», chiude; logout |
@@ -257,7 +257,7 @@ tentativi), e come la finestra reagisce a ogni risposta.
    macchina ha finito. Se la VNE vera rispondesse subito 1, Giano non vedrebbe mai una resa incompleta («Cifra non
    disponibile»), che però il documento del bugfix elenca: quindi è probabile che risponda 2.
 5. Mentre **dà il resto**, il pagamento resta `pending` con `inserted` maggiore di `amount` (1,5 s per default):
-   Giano prevede questo stato («Ritira il resto»).
+   Giano prevede questo stato («Ritirare il resto...»).
 6. **`notCompleted` chiude il pagamento**: non è più in sospeso e se ne può chiedere un altro.
 7. **Il cliente che annulla sulla VNE**: `deleted`, o `returned` se aveva messo soldi.
 8. **`pending_list`**: chiavi `"0"`, `"1"`, ...; valori gli id.

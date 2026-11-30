@@ -243,7 +243,7 @@ internal sealed class Collaudo
 
         var r = GN($"stato {id}");
         Uguale("PaymentStillInProgress", r.Campo("PaymentStatus"), "mentre eroga il resto: PaymentStatus");
-        UgualeNumero(50, r.Numero("Inserted"), "mentre eroga il resto: Inserted (Giano mostra «Ritira il resto»)");
+        UgualeNumero(50, r.Numero("Inserted"), "mentre eroga il resto: Inserted (Giano mostra «Ritirare il resto...»)");
 
         Aspetta();
         Stato(id, "PaymentCompletedSuccessfully", inserito: 50, resto: 30);

@@ -120,7 +120,7 @@ Impostazioni, giacenze e prossimo id si salvano alla chiusura in `%LOCALAPPDATA%
 | caso | come si ottiene | cosa vede Giano |
 |---|---|---|
 | pagato giusto | «Importo giusto», o i pezzi che fanno l'importo | «Pagamento completato», chiude da solo |
-| pagato con resto | un pezzo più grande del dovuto | «Ritira il resto» per 1,5 s, poi «Pagamento completato» |
+| pagato con resto | un pezzo più grande del dovuto | «Ritirare il resto...» per 1,5 s, poi «Pagamento completato» |
 | resto non disponibile | giacenze «Vuota» o «Poche monete», o l'erogatore limitato; poi più del dovuto | «Resto non disponibile» e la cifra che manca, solo OK (`notCompleted`) |
 | «Restituisci» con monete sufficienti | meno del dovuto, poi «Restituisci» in Giano | «Pagamento annullato» (`returned`, `rest` = inserito) |
 | «Restituisci» con monete insufficienti | come sopra, con l'erogatore limitato (anche a 0) o con i pezzi finiti nello stacker: con le giacenze «Vuota» una banconota da 100 € va nello stacker | «Cifra non disponibile» e la differenza, solo OK (`returned`, `rest` < inserito) |
