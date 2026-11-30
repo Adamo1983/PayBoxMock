@@ -134,6 +134,10 @@ public sealed partial class MainForm : Form
         Controls.Add(CreaAvviso());
         Controls.Add(CreaBarraServer());
 
+        // Suggerimenti: i contanti (uno per taglio) e, per tutti, anche quando il pulsante e' spento.
+        SuggerimentiContanti();
+        SuggerimentiSuiSpenti(this);
+
         // Il log su file segue il registro dall'inizio: anche le righe dell'avvio.
         _file.Attivo = _registraSuFile.Checked;
         _file.Aggancia(_traffico);
@@ -174,10 +178,10 @@ public sealed partial class MainForm : Form
 
     private Control CreaBarraServer()
     {
-        _btnAvvia = Btn("Avvia", () => AvviaServer(salvaPrefisso: true), 80);
-        _btnFerma = Btn("Ferma", FermaServer, 80);
+        _btnAvvia = Suggerisci(Btn("Avvia", () => AvviaServer(salvaPrefisso: true), 80), Suggerimenti.Avvia, Suggerimenti.AvviaSpento);
+        _btnFerma = Suggerisci(Btn("Ferma", FermaServer, 80), Suggerimenti.Ferma, Suggerimenti.FermaSpento);
 
-        var amministratore = Btn("Riavvia come amministratore", RiavviaComeAmministratore, 190);
+        var amministratore = Suggerisci(Btn("Riavvia come amministratore", RiavviaComeAmministratore, 190), Suggerimenti.RiavviaAmministratore);
         amministratore.Visible = !IsAmministratore();
 
         var colonna = new FlowLayoutPanel
@@ -191,31 +195,31 @@ public sealed partial class MainForm : Form
         colonna.Controls.Add(Row(_statoServer, _ultimaRichiesta));
         colonna.Controls.Add(Row(
             Lbl("Prefisso"), _prefisso, _btnAvvia, _btnFerma,
-            Btn("Prefisso per Giano", () => _prefisso.Text = ServerVne.PrefissoPredefinito, 135),
-            Btn("Prefisso di prova", () => _prefisso.Text = ServerVne.PrefissoSenzaPrenotazione, 125),
-            CreaPulsantePrenotazione(),
+            Suggerisci(Btn("Prefisso per Giano", () => _prefisso.Text = ServerVne.PrefissoPredefinito, 135), Suggerimenti.PrefissoGiano),
+            Suggerisci(Btn("Prefisso di prova", () => _prefisso.Text = ServerVne.PrefissoSenzaPrenotazione, 125), Suggerimenti.PrefissoProva),
+            Suggerisci(CreaPulsantePrenotazione(), Suggerimenti.Prenotazione),
             amministratore));
         return colonna;
     }
 
     private Control CreaAvviso()
     {
-        _btnRegistraAvviso = Btn("Registra l'indirizzo (una volta sola)", RegistraIndirizzoAsync, 240);
+        _btnRegistraAvviso = Suggerisci(Btn("Registra l'indirizzo (una volta sola)", RegistraIndirizzoAsync, 240), Suggerimenti.MenuRegistra);
         _btnRegistraAvviso.Font = new Font(_btnRegistraAvviso.Font, FontStyle.Bold);
-        _btnCopiaComando = Btn("Copia il comando", () =>
+        _btnCopiaComando = Suggerisci(Btn("Copia il comando", () =>
         {
             if (_avvisoComando != null) Clipboard.SetText(_avvisoComando);
-        }, 140);
+        }, 140), Suggerimenti.AvvisoCopia);
 
         var colonna = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Dock = DockStyle.Fill };
         colonna.Controls.Add(_avvisoTesto);
         colonna.Controls.Add(Row(_btnRegistraAvviso, _btnCopiaComando,
-            Btn("Prefisso di prova", () =>
+            Suggerisci(Btn("Prefisso di prova", () =>
             {
                 _prefisso.Text = ServerVne.PrefissoSenzaPrenotazione;
                 AvviaServer(salvaPrefisso: false);
-            }, 125),
-            Btn("Chiudi l'avviso", () => _avviso.Visible = false, 110)));
+            }, 125), Suggerimenti.AvvisoProva),
+            Suggerisci(Btn("Chiudi l'avviso", () => _avviso.Visible = false, 110), Suggerimenti.AvvisoChiudi)));
         _avviso.Controls.Add(colonna);
         return _avviso;
     }
@@ -332,15 +336,17 @@ public sealed partial class MainForm : Form
 
         var riga = Row(
             Lbl("Traffico con Giano"),
-            Btn("Finestra log", ApriFinestraTraffico, 100),
-            Btn("Pulisci", () => _traffico.Svuota(), 70),
-            Btn("Copia tutto", () =>
+            Suggerisci(Btn("Finestra log", ApriFinestraTraffico, 100), Suggerimenti.FinestraLog),
+            Suggerisci(Btn("Pulisci", () => _traffico.Svuota(), 70), Suggerimenti.PulisciLog),
+            Suggerisci(Btn("Copia tutto", () =>
             {
                 string testo = _traffico.TestoSemplice();
                 if (testo.Length > 0) Clipboard.SetText(testo);
-            }, 90),
-            Btn("Cartella log", ApriCartellaLog, 95),
-            _registraSuFile, _dettagliHttp, _nascondiRoutine);
+            }, 90), Suggerimenti.CopiaTutto),
+            Suggerisci(Btn("Cartella log", ApriCartellaLog, 95), Suggerimenti.CartellaLog),
+            Suggerisci(_registraSuFile, Suggerimenti.RegistraSuFile),
+            Suggerisci(_dettagliHttp, Suggerimenti.DettagliHttp),
+            Suggerisci(_nascondiRoutine, Suggerimenti.NascondiRoutine));
         riga.Dock = DockStyle.Top;
         return riga;
     }

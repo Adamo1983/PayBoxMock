@@ -64,6 +64,7 @@ internal sealed class FinestraTraffico : Form
     private readonly CheckBox _segui = Chk("segui", true);
     private readonly TextBox _cerca = Txt("", 160);
     private readonly Label _contatore = Lbl("");
+    private readonly ToolTip _suggerimenti = new() { AutoPopDelay = 30_000, InitialDelay = 400, ShowAlways = true };
 
     public FinestraTraffico(RegistroTraffico registro, string cartellaLog)
     {
@@ -76,16 +77,34 @@ internal sealed class FinestraTraffico : Form
         Height = 700;
         StartPosition = FormStartPosition.Manual;
 
+        var salva = Btn("Salva con nome...", SalvaConNome, 130);
+        var copia = Btn("Copia", Copia, 70);
+        var pulisci = Btn("Pulisci", () => _registro.Svuota(), 70);
+        var cartella = Btn("Cartella log", ApriCartella, 100);
+
         var barra = Row(
             Lbl("Mostra:"), _mostraRx, _mostraTx, _mostraNote, _mostraErrori, _nascondiRoutine,
             Lbl("  Cerca:"), _cerca,
             _segui,
-            Btn("Salva con nome...", SalvaConNome, 130),
-            Btn("Copia", Copia, 70),
-            Btn("Pulisci", () => _registro.Svuota(), 70),
-            Btn("Cartella log", ApriCartella, 100),
+            salva, copia, pulisci, cartella,
             _contatore);
         barra.Dock = DockStyle.Top;
+
+        foreach (var (controllo, testo) in new (Control, string)[]
+        {
+            (_mostraRx, "Le richieste di Giano (RX), in blu."),
+            (_mostraTx, "Le risposte della VNE simulata (TX), in nero."),
+            (_mostraNote, "Le note: il cliente, la macchina, i cambi di stato del pagamento."),
+            (_mostraErrori, "Gli errori e i guasti, in rosso."),
+            (_nascondiRoutine, "Nasconde le richieste di stato (2), che Giano manda ogni mezzo secondo durante un pagamento, e di versione (82)."),
+            (_cerca, "Mostra solo le righe che contengono questo testo."),
+            (_segui, "Scorre in fondo a ogni riga nuova."),
+            (salva, "Salva su file le righe mostrate, con i filtri di adesso."),
+            (copia, "Copia negli appunti le righe mostrate, con data e ora."),
+            (pulisci, "Svuota il traffico in memoria, qui e nel pannello in basso. Il file del giorno resta com'è."),
+            (cartella, "Apre la cartella dei file del log, uno al giorno."),
+        })
+            _suggerimenti.SetToolTip(controllo, MainForm.Righe(testo));
 
         Controls.Add(_vista);
         Controls.Add(barra);

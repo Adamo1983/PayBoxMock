@@ -48,6 +48,12 @@ public sealed partial class MainForm
             if (!_caricandoErogatore) _cassa.ProssimoId = (long)_prossimoId.Value;
         };
 
+        Suggerisci(_tempoErogazione, Suggerimenti.TempoErogazione);
+        Suggerisci(_limita, Suggerimenti.Limita);
+        Suggerisci(_limite, Suggerimenti.Limita);
+        Suggerisci(_versione, Suggerimenti.Versione);
+        Suggerisci(_prossimoId, Suggerimenti.ProssimoId);
+
         col.Controls.Add(Title("Erogatore"));
         col.Controls.Add(Row(Lbl("Tempo per dare il resto o restituire"), _tempoErogazione, Lbl("ms")));
         col.Controls.Add(Note(
@@ -137,24 +143,29 @@ public sealed partial class MainForm
 
         col.Controls.Add(Title("Scorciatoie"));
         col.Controls.Add(Row(
-            Btn("Caduta della VNE (non risponde più)", () => _server.ImpostaGuasto(Guasto.Caduta), 250),
-            Btn("La VNE torna su", () => _server.ImpostaGuasto(Guasto.Nessuno), 150)));
+            Suggerisci(Btn("Caduta della VNE (non risponde più)", () => _server.ImpostaGuasto(Guasto.Caduta), 250), Suggerimenti.Caduta),
+            Suggerisci(Btn("La VNE torna su", () => _server.ImpostaGuasto(Guasto.Nessuno), 150), Suggerimenti.TornaSu)));
         col.Controls.Add(Row(
-            Btn("Rifiuta il prossimo pagamento (mess 102)", () => _server.ImpostaGuasto(new Guasto(TipoGuasto.ErroreVne, SoloTipo: 1, Mess: 102, Volte: 1)), 280),
-            Btn("Prossimo pagamento creato ma senza risposta", () => _server.ImpostaGuasto(new Guasto(TipoGuasto.NessunaRisposta, SoloTipo: 1, Volte: 1, EseguiComunque: true)), 300)));
+            Suggerisci(Btn("Rifiuta il prossimo pagamento (mess 102)", () => _server.ImpostaGuasto(new Guasto(TipoGuasto.ErroreVne, SoloTipo: 1, Mess: 102, Volte: 1)), 280),
+                Suggerimenti.RifiutaPagamento),
+            Suggerisci(Btn("Prossimo pagamento creato ma senza risposta", () => _server.ImpostaGuasto(new Guasto(TipoGuasto.NessunaRisposta, SoloTipo: 1, Volte: 1, EseguiComunque: true)), 300),
+                Suggerimenti.PagamentoSenzaRisposta)));
         col.Controls.Add(Row(
-            Btn("HTTP 500 al prossimo stato (2)", () => _server.ImpostaGuasto(new Guasto(TipoGuasto.Http500, SoloTipo: 2, Volte: 1)), 220),
-            Btn("Timeout al prossimo stato (2)", () => _server.ImpostaGuasto(new Guasto(TipoGuasto.NessunaRisposta, SoloTipo: 2, Volte: 1)), 220),
-            Btn("Chiude al prossimo annullo (3)", () => _server.ImpostaGuasto(new Guasto(TipoGuasto.ChiudeConnessione, SoloTipo: 3, Volte: 1, EseguiComunque: true)), 220)));
+            Suggerisci(Btn("HTTP 500 al prossimo stato (2)", () => _server.ImpostaGuasto(new Guasto(TipoGuasto.Http500, SoloTipo: 2, Volte: 1)), 220),
+                Suggerimenti.Http500Stato),
+            Suggerisci(Btn("Timeout al prossimo stato (2)", () => _server.ImpostaGuasto(new Guasto(TipoGuasto.NessunaRisposta, SoloTipo: 2, Volte: 1)), 220),
+                Suggerimenti.TimeoutStato),
+            Suggerisci(Btn("Chiude al prossimo annullo (3)", () => _server.ImpostaGuasto(new Guasto(TipoGuasto.ChiudeConnessione, SoloTipo: 3, Volte: 1, EseguiComunque: true)), 220),
+                Suggerimenti.ChiudeAnnullo)));
 
         col.Controls.Add(Title("Guasto su misura"));
         col.Controls.Add(Row(Lbl("Risposta"), _tipoGuasto, Lbl("a"), _soloTipo));
         col.Controls.Add(Row(Lbl("mess (per req_status 2)"), _mess));
-        col.Controls.Add(Row(Lbl("Ritardo"), _ritardo, Lbl("ms     Per quante richieste"), _volte, Lbl("(0 = finché non lo togli)")));
-        col.Controls.Add(Row(_eseguiComunque));
+        col.Controls.Add(Row(Lbl("Ritardo"), _ritardo, Lbl("ms     Per quante richieste"), Suggerisci(_volte, Suggerimenti.Volte), Lbl("(0 = finché non lo togli)")));
+        col.Controls.Add(Row(Suggerisci(_eseguiComunque, Suggerimenti.EseguiComunque)));
         col.Controls.Add(Row(
-            Btn("Attiva il guasto", AttivaGuasto, 140),
-            Btn("Togli il guasto", () => _server.ImpostaGuasto(Guasto.Nessuno), 140)));
+            Suggerisci(Btn("Attiva il guasto", AttivaGuasto, 140), Suggerimenti.AttivaGuasto),
+            Suggerisci(Btn("Togli il guasto", () => _server.ImpostaGuasto(Guasto.Nessuno), 140), Suggerimenti.TogliGuasto)));
 
         col.Controls.Add(Title("Cosa fa Giano (dal codice: timeout 3 s, AutomatedPaymentWindowVM)"));
         col.Controls.Add(Note(
@@ -162,7 +173,7 @@ public sealed partial class MainForm
             "• Pagamento (1) con req_status 2 e mess diverso da 105: Giano non ha l'id, prova a leggere lo stato 5 volte (1 s di pausa) e dopo circa 5 s mostra «Errore».\r\n" +
             "• Pagamento (1) con mess 105: «In coda...», Giano riprova ogni secondo.\r\n" +
             "• Stato (2): ogni errore fa ritentare, fino a 5 volte di fila con 1 s di pausa; al quinto «Errore» (circa 20 s se la VNE non risponde, circa 5 s se risponde con un errore). Un errore isolato non si vede.\r\n" +
-            "• Annullo (3) che fallisce durante «Restituisci»: «Errore».\r\n" +
+            "• «Restituisci» quando la VNE non risponde o chiude la connessione (pagamenti in sospeso 5 o annullo 3): «Errore» e la finestra resta bloccata, anche «Annulla» non fa niente; si esce solo chiudendo Giano. È un difetto di Giano (HandlePartialPaymentReturn non rimette isBusy a false).\r\n" +
             "• Caduta a metà pagamento: «Errore» dopo circa 20 s. Con «Annulla» Giano annulla «accettando il parziale», quindi i soldi restano nella VNE (partial), se nel frattempo è tornata su.\r\n" +
             "• «La VNE esegue comunque la richiesta»: per esempio il pagamento esiste sulla VNE ma Giano non ne sa l'id. Al pagamento dopo, Giano annulla i pagamenti in sospeso (5 e 3) prima di chiederne uno nuovo.", 680));
 

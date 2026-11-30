@@ -37,7 +37,6 @@ public sealed partial class MainForm
     private readonly Label _infoMacchina = Note(string.Empty, LarghezzaCliente);
     private readonly List<Button> _pulsantiContanti = new();
     private readonly NumericUpDown _importoLibero = Num(10m, 0.01m, 9999.99m, 2, 90);
-    private readonly ToolTip _suggerimenti = new() { AutoPopDelay = 15000 };
     private Button _btnInserisciImporto = null!;
     private Button _btnImportoGiusto = null!;
     private Button _btnClienteAnnulla = null!;
@@ -75,19 +74,16 @@ public sealed partial class MainForm
         col.Controls.Add(Title("Monete"));
         col.Controls.Add(FilaPulsanti(Euro.Monete, Color.LemonChiffon, 52));
 
-        _btnInserisciImporto = Btn("Inserisci", () => _cassa.InserisciImporto(Euro.DaEuro(_importoLibero.Value)), 75);
-        _btnImportoGiusto = Btn("Importo giusto", () => _cassa.InserisciMancante(), 115);
+        _btnInserisciImporto = Suggerisci(Btn("Inserisci", () => _cassa.InserisciImporto(Euro.DaEuro(_importoLibero.Value)), 75),
+            Suggerimenti.Inserisci, Suggerimenti.ContantiSpento);
+        _btnImportoGiusto = Suggerisci(Btn("Importo giusto", () => _cassa.InserisciMancante(), 115),
+            Suggerimenti.ImportoGiusto, Suggerimenti.PagamentoSpento);
         col.Controls.Add(Row(Lbl("Importo libero €"), _importoLibero, _btnInserisciImporto, _btnImportoGiusto));
 
-        _btnClienteAnnulla = Btn("Il cliente annulla", () => _cassa.ClienteAnnulla(), 140);
-        _btnParziale = Btn("Chiudi come «partial»", () => _cassa.ChiudiComeParziale(), 160);
-        _suggerimenti.SetToolTip(_btnClienteAnnulla,
-            "Il cliente annulla dallo schermo della VNE: senza soldi il pagamento diventa deleted,\r\n" +
-            "altrimenti la VNE restituisce quello che può (returned).");
-        _suggerimenti.SetToolTip(_btnParziale,
-            "La VNE chiude il pagamento tenendo i soldi inseriti (partial),\r\n" +
-            "come dopo l'«Annulla» di Giano, che accetta il parziale.");
-        _suggerimenti.SetToolTip(_btnImportoGiusto, "Il cliente mette esattamente quello che manca.");
+        _btnClienteAnnulla = Suggerisci(Btn("Il cliente annulla", () => _cassa.ClienteAnnulla(), 140),
+            Suggerimenti.ClienteAnnulla, Suggerimenti.PagamentoSpento);
+        _btnParziale = Suggerisci(Btn("Chiudi come «partial»", () => _cassa.ChiudiComeParziale(), 160),
+            Suggerimenti.Parziale, Suggerimenti.PagamentoSpento);
         col.Controls.Add(Row(_btnClienteAnnulla, _btnParziale));
 
         col.Controls.Add(Title("La macchina"));
@@ -125,7 +121,8 @@ public sealed partial class MainForm
                 BackColor = colore,
                 Margin = new Padding(3),
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                UseVisualStyleBackColor = false
+                UseVisualStyleBackColor = false,
+                Tag = valore
             };
             b.Click += (_, _) => _cassa.Inserisci(valore);
             _pulsantiContanti.Add(b);

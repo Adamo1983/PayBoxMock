@@ -113,15 +113,18 @@ public sealed partial class MainForm
         col.Controls.Add(_totaliGiacenze);
 
         col.Controls.Add(Row(
-            Btn("Piena", () => _cassa.ModificaGiacenze(g =>
+            Suggerisci(Btn("Piena", () => _cassa.ModificaGiacenze(g =>
             {
                 var piena = Giacenze.Piena();
                 g.Monete = piena.Monete;
                 g.Cassetti = piena.Cassetti;
-            }, "Giacenze: hopper e cassetti riempiti (Piena)"), 90),
-            Btn("Vuota (niente resto)", () => _cassa.ModificaGiacenze(g => g.Svuota(), "Giacenze: hopper e cassetti vuoti, niente resto"), 150),
-            Btn("Poche monete (3,89 €)", () => _cassa.ModificaGiacenze(g => g.PocheMonete(), "Giacenze: una moneta per taglio, cassetti vuoti (3,89 € di resto)"), 155),
-            Btn("Svuota gli stacker", () => _cassa.ModificaGiacenze(g => g.SvuotaStacker(), "Giacenze: stacker svuotati (incasso ritirato)"), 140)));
+            }, "Giacenze: hopper e cassetti riempiti (Piena)"), 90), Suggerimenti.Piena),
+            Suggerisci(Btn("Vuota (niente resto)", () => _cassa.ModificaGiacenze(g => g.Svuota(), "Giacenze: hopper e cassetti vuoti, niente resto"), 150),
+                Suggerimenti.Vuota),
+            Suggerisci(Btn("Poche monete (3,89 €)", () => _cassa.ModificaGiacenze(g => g.PocheMonete(), "Giacenze: una moneta per taglio, cassetti vuoti (3,89 € di resto)"), 155),
+                Suggerimenti.PocheMonete),
+            Suggerisci(Btn("Svuota gli stacker", () => _cassa.ModificaGiacenze(g => g.SvuotaStacker(), "Giacenze: stacker svuotati (incasso ritirato)"), 140),
+                Suggerimenti.SvuotaStacker)));
 
         col.Controls.Add(Note(
             "Il resto e le restituzioni escono solo dall'hopper (monete con «Riciclata») e dai cassetti del riciclatore. " +

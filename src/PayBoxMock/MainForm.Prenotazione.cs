@@ -18,12 +18,16 @@ public sealed partial class MainForm
 
     private Button CreaPulsantePrenotazione()
     {
-        var menu = new ContextMenuStrip();
-        menu.Items.Add("Registra l'indirizzo (chiede i permessi di amministratore)", null, async (_, _) => await RegistraIndirizzoAsync());
-        menu.Items.Add("Togli la prenotazione (chiede i permessi di amministratore)", null, async (_, _) => await TogliPrenotazioneAsync());
+        var menu = new ContextMenuStrip { ShowItemToolTips = true };
+        menu.Items.Add("Registra l'indirizzo (chiede i permessi di amministratore)", null, async (_, _) => await RegistraIndirizzoAsync())
+            .ToolTipText = Righe(Suggerimenti.MenuRegistra);
+        menu.Items.Add("Togli la prenotazione (chiede i permessi di amministratore)", null, async (_, _) => await TogliPrenotazioneAsync())
+            .ToolTipText = Righe(Suggerimenti.MenuTogli);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Mostra chi ha la prenotazione di questo indirizzo", null, (_, _) => MostraPrenotazione());
-        menu.Items.Add("Copia il comando da lanciare a mano", null, (_, _) => MostraComandoUrlacl());
+        menu.Items.Add("Mostra chi ha la prenotazione di questo indirizzo", null, (_, _) => MostraPrenotazione())
+            .ToolTipText = Righe(Suggerimenti.MenuMostra);
+        menu.Items.Add("Copia il comando da lanciare a mano", null, (_, _) => MostraComandoUrlacl())
+            .ToolTipText = Righe(Suggerimenti.MenuCopia);
 
         var b = new Button { Text = "Prenotazione ▾", Width = 120, Height = 27 };
         b.Click += (_, _) => menu.Show(b, new Point(0, b.Height));

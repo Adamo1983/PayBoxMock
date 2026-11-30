@@ -282,7 +282,15 @@ il tipo dell'id, `mess` nelle risposte riuscite, lo stato mentre la VNE dà il r
 - **Il cliente annulla sulla VNE dopo aver messo soldi**: lo stato diventa `returned`, Giano continua a
   interrogare, «Annulla» è spento (ci sono soldi), «Restituisci» pure (lo stato non è `pending`) e OK non si
   accende: la finestra resta senza pulsanti. È già scritto nel capitolo 6 del documento del bugfix («da vedere sulla
-  VNE vera»); con PayBoxMock lo si vede col pulsante «Il cliente annulla».
+  VNE vera»); con PayBoxMock lo si vede col pulsante «Il cliente annulla». Si esce facendo fallire 5 volte lo stato
+  («Caduta della VNE», circa 20 s): Giano mostra «Errore» e riaccende «Annulla»; poi «La VNE torna su» e «Annulla».
+- **«Restituisci» con un errore di comunicazione blocca la finestra** (visto il 30/11/2026, ancora così in
+  `4d3ee8a1`): se la richiesta 5 o la 3 di `HandlePartialPaymentReturn` lancia un'eccezione (VNE che non risponde,
+  connessione chiusa), il `catch` mostra «Errore» e riaccende «Annulla», ma esce con `return` senza rimettere
+  `isBusy = false`. «Annulla» (`HandleOperationCancelled`) aspetta allora `while (isBusy)` per sempre, e così il
+  thread dello stato: la finestra si chiude solo chiudendo Giano. C'è dal primo commit (anche nella 2.2.0); basta
+  `isBusy = false;` prima del `return`. Con PayBoxMock: Guasti → «Chiude al prossimo annullo (3)», 10 € su 20,
+  «Restituisci» in Giano. Segnalato alla sessione di GianoITA.
 - **Dopo «Restituisci» Giano aspetta solo `returned`**: se la VNE chiudesse il pagamento in un altro modo
   (`deleted`, `partial`, `completed`), il ciclo non finirebbe mai.
 - **Un pagamento rifiutato** (`mess` diverso da 105) fa interrogare a Giano lo stato di un id null, 5 volte.

@@ -113,6 +113,9 @@ contanti dall'Asporto aprono la finestra «Pagamento con Pay Box» e aspettano P
   versione (82)» toglie le richieste di routine (Giano chiede lo stato ogni mezzo secondo). Il file è in
   `%LOCALAPPDATA%\PayBoxMock\logs`, uno al giorno.
 
+Passando col mouse su un pulsante compare cosa succede se lo premi e cosa fa Giano; sui pulsanti spenti anche perché
+sono spenti. I testi sono tutti in `src/PayBoxMock/MainForm.Suggerimenti.cs`.
+
 Impostazioni, giacenze e prossimo id si salvano alla chiusura in `%LOCALAPPDATA%\PayBoxMock\impostazioni.json`.
 
 ## I casi
