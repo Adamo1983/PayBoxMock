@@ -27,10 +27,11 @@ dotnet build PayBoxMock.slnx
 dotnet run --project src/PayBoxMock
 ```
 
-L'eseguibile è `src/PayBoxMock/bin/Debug/net8.0-windows/PayBoxMock.exe`. Argomenti facoltativi:
+L'eseguibile è `src/PayBoxMock/bin/Debug/net8.0-windows/PayBoxMock.exe` (con PayBoxMock aperto la compilazione
+Debug non riesce a sovrascriverlo: prima si chiude). Argomenti facoltativi:
 `--prefisso <prefisso>` (per una volta, senza salvarlo) e `--non-avviare` (il server parte col pulsante «Avvia»).
 
-## La porta 80 e il comando urlacl
+## La porta 80 e la prenotazione dell'indirizzo
 
 Giano chiama la VNE **sempre** su `http://<IP>/selfcashapi/`, porta 80 (443 con https): la porta non si configura.
 Sul PC dell'ufficio la 80 è di IIS (`DefaultAppPool`, registrato su `http://*:80/`), e un socket normale lì prende
@@ -38,27 +39,40 @@ WinError 10013. PayBoxMock quindi non apre un socket: ascolta con **http.sys** (
 `http://+:80/selfcashapi/`. Il `+` vince sull'`*` di IIS solo per quel percorso: il resto della porta 80 resta a
 IIS. Provato il 30/11/2026: `http://127.0.0.1/` risponde IIS, `http://127.0.0.1/selfcashapi/` risponde PayBoxMock.
 
-Windows però lascia ascoltare su un prefisso solo chi ha la **prenotazione**. Va fatta **una volta sola**, da un
-PowerShell aperto **come amministratore** con lo stesso utente che userà PayBoxMock (il comando con il nome già
-scritto lo copia PayBoxMock, pulsante «Comando urlacl»):
+Windows però lascia ascoltare su un prefisso solo chi ha la **prenotazione** dell'indirizzo, oppure un programma
+avviato come amministratore. La prenotazione si fa **una volta sola** e resta anche dopo il riavvio del PC; da lì
+PayBoxMock si apre da utente normale. Due strade.
+
+**1. Dal pulsante.** Senza prenotazione, all'avvio compare l'avviso giallo «Accesso negato» con il pulsante
+**«Registra l'indirizzo (una volta sola)»**; c'è anche nella barra in alto, «Prenotazione ▾» → «Registra
+l'indirizzo». Windows chiede i permessi di amministratore (Controllo dell'account utente), PayBoxMock lancia
+`netsh http add urlacl` per l'utente di Windows con cui è aperto e riavvia subito il server. Se la richiesta dei
+permessi viene annullata, o netsh non riesce, l'avviso mostra il comando da lanciare a mano. Se l'indirizzo è già
+prenotato per un altro utente, PayBoxMock chiede prima se sostituire la prenotazione.
+
+**2. A mano**, da un PowerShell aperto **come amministratore**, con lo stesso utente che userà PayBoxMock (il
+comando con il nome già scritto lo copia anche «Prenotazione ▾» → «Copia il comando da lanciare a mano»):
 
 ```powershell
 netsh http add urlacl url=http://+:80/selfcashapi/ user="$env:USERDOMAIN\$env:USERNAME"
 ```
 
-In alternativa si avvia PayBoxMock come amministratore (pulsante «Riavvia come amministratore»): non serve la
-prenotazione, ma va fatto ogni volta. Senza nessuna delle due, all'avvio compare un avviso giallo con la
-spiegazione e il comando da copiare.
+Per toglierla: «Prenotazione ▾» → «Togli la prenotazione» (di nuovo con i permessi di amministratore), oppure a mano:
 
-Per vedere le prenotazioni e per togliere quella di PayBoxMock:
+```powershell
+netsh http delete urlacl url=http://+:80/selfcashapi/
+```
+
+«Prenotazione ▾» → «Mostra chi ha la prenotazione» dice per quale utente è prenotato l'indirizzo, senza chiedere
+permessi; tutte le prenotazioni del PC:
 
 ```powershell
 netsh http show urlacl
 ```
 
-```powershell
-netsh http delete urlacl url=http://+:80/selfcashapi/
-```
+«Riavvia come amministratore» (nella barra, se PayBoxMock non è già da amministratore) resta per una prova al volo:
+non serve la prenotazione, ma i permessi li chiede a ogni avvio. Se un altro programma ascolta già sullo stesso
+prefisso (per esempio un altro PayBoxMock aperto), l'avviso dice «già in uso» e la prenotazione non c'entra.
 
 Il prefisso si cambia nella barra in alto. **`http://+:80/Temporary_Listen_Addresses/selfcashapi/`** («Prefisso di
 prova») non chiede prenotazioni, perché Windows lo riserva a tutti: va bene per il collaudo e per ClienteGiano, non

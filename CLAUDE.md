@@ -6,7 +6,7 @@ Serve a provare Giano senza la macchina vera, che è dal cliente tedesco.
 
 ## Da leggere a inizio sessione
 
-- [README.md](README.md) — avvio, porta 80 e comando urlacl, configurazione di Giano, i casi, il collaudo.
+- [README.md](README.md) — avvio, porta 80 e prenotazione dell'indirizzo, configurazione di Giano, i casi, il collaudo.
 - [doc/protocollo-vne.md](doc/protocollo-vne.md) — il protocollo ricavato dal codice di Giano, con **cosa è certo e
   cosa è dedotto**. Leggerlo prima di toccare `src/PayBoxMock.Core/Protocollo/` e `src/PayBoxMock.Core/Motore/`.
 
@@ -22,7 +22,9 @@ Serve a provare Giano senza la macchina vera, che è dal cliente tedesco.
   protocollo.
 - L'icona si rigenera con `tools/genera-icona.ps1` da `src/PayBoxMock/Icona/PayBoxVne.png` (l'immagine di Adamo),
   non si ritocca il file `.ico`.
-- Il comando `netsh http add urlacl` lo lancia Adamo, da amministratore.
+- La prenotazione dell'indirizzo (`netsh http add urlacl`) la fa Adamo: con «Registra l'indirizzo» nella finestra,
+  che chiede i permessi di amministratore a Windows, o col comando a mano. Claude non la lancia e non preme quel
+  pulsante: la richiesta dei permessi comparirebbe sullo schermo di Adamo.
 
 ## Convenzioni
 

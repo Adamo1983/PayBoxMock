@@ -114,8 +114,9 @@ public sealed class ServerVne : IDisposable
         get { lock (_statoLock) return _volteRimaste; }
     }
 
+    /// <summary>Il comando della prenotazione per l'utente corrente (la finestra lo costruisce con WindowsIdentity).</summary>
     public static string ComandoUrlacl(string prefisso) =>
-        $"netsh http add urlacl url={prefisso} user={Environment.UserDomainName}\\{Environment.UserName}";
+        $"netsh http add urlacl url={prefisso} user=\"{Environment.UserDomainName}\\{Environment.UserName}\"";
 
     // ================================================================= avvio e arresto
 
@@ -200,10 +201,8 @@ public sealed class ServerVne : IDisposable
 
     private static string Spiega(HttpListenerException ex, string prefisso) => ex.ErrorCode switch
     {
-        5 => $"Accesso negato: Windows non lascia a questo utente ascoltare su {prefisso}.\r\n" +
-             "Serve, una volta sola, la prenotazione dell'indirizzo, da un prompt aperto come amministratore:\r\n" +
-             $"    {ComandoUrlacl(prefisso)}\r\n" +
-             "oppure avviare PayBoxMock come amministratore.",
+        5 => $"Accesso negato: Windows non lascia a questo utente ascoltare su {prefisso}. " +
+             "Manca la prenotazione dell'indirizzo (netsh http add urlacl), che si fa una volta sola da amministratore.",
         183 => $"Il prefisso {prefisso} è già in uso da un altro programma che passa da http.sys (forse un altro PayBoxMock aperto).",
         32 => $"La porta di {prefisso} è occupata da un programma che non passa da http.sys.",
         _ => $"Avvio non riuscito su {prefisso} (errore {ex.ErrorCode}): {ex.Message}",

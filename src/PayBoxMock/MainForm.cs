@@ -193,24 +193,23 @@ public sealed partial class MainForm : Form
             Lbl("Prefisso"), _prefisso, _btnAvvia, _btnFerma,
             Btn("Prefisso per Giano", () => _prefisso.Text = ServerVne.PrefissoPredefinito, 135),
             Btn("Prefisso di prova", () => _prefisso.Text = ServerVne.PrefissoSenzaPrenotazione, 125),
-            Btn("Comando urlacl", MostraComandoUrlacl, 120),
+            CreaPulsantePrenotazione(),
             amministratore));
         return colonna;
     }
 
     private Control CreaAvviso()
     {
+        _btnRegistraAvviso = Btn("Registra l'indirizzo (una volta sola)", RegistraIndirizzoAsync, 240);
+        _btnRegistraAvviso.Font = new Font(_btnRegistraAvviso.Font, FontStyle.Bold);
         _btnCopiaComando = Btn("Copia il comando", () =>
         {
             if (_avvisoComando != null) Clipboard.SetText(_avvisoComando);
         }, 140);
 
-        var amministratore = Btn("Riavvia come amministratore", RiavviaComeAmministratore, 190);
-        amministratore.Visible = !IsAmministratore();
-
         var colonna = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Dock = DockStyle.Fill };
         colonna.Controls.Add(_avvisoTesto);
-        colonna.Controls.Add(Row(_btnCopiaComando, amministratore,
+        colonna.Controls.Add(Row(_btnRegistraAvviso, _btnCopiaComando,
             Btn("Prefisso di prova", () =>
             {
                 _prefisso.Text = ServerVne.PrefissoSenzaPrenotazione;
@@ -221,11 +220,12 @@ public sealed partial class MainForm : Form
         return _avviso;
     }
 
-    private void MostraAvviso(string testo, string? comando)
+    private void MostraAvviso(string testo, string? comando, bool registra = false)
     {
         _avvisoTesto.Text = testo;
         _avvisoComando = comando;
         _btnCopiaComando.Visible = comando != null;
+        _btnRegistraAvviso.Visible = registra;
         _avviso.Visible = true;
     }
 
@@ -244,7 +244,10 @@ public sealed partial class MainForm : Form
         catch (ErroreAvvioServer ex)
         {
             _traffico.Aggiungi(TipoRiga.Errore, ex.Message.Replace("\r\n", " ").Replace("    ", " "));
-            MostraAvviso(ex.Message, ex.ComandoUrlacl);
+            if (ex.Codice == 5)
+                MostraAvvisoPrenotazione(prefisso, ex.Message);  // accesso negato: manca la prenotazione
+            else
+                MostraAvviso(ex.Message, null);
         }
 
         AggiornaServer();
@@ -289,19 +292,6 @@ public sealed partial class MainForm : Form
         _ultimaRichiesta.Text = $"   Ultima richiesta: {s.Ora:HH:mm:ss} da {s.Client}, {tipo}, {esito}  ·  {fa}";
     }
 
-    private void MostraComandoUrlacl()
-    {
-        string prefisso = _prefisso.Text.Trim();
-        string comando = ServerVne.ComandoUrlacl(prefisso);
-        Clipboard.SetText(comando);
-        MessageBox.Show(this,
-            "Comando copiato negli appunti. Va lanciato una volta sola, in un prompt aperto come amministratore:\r\n\r\n" +
-            $"{comando}\r\n\r\n" +
-            $"Per vedere le prenotazioni:  netsh http show urlacl\r\n" +
-            $"Per toglierla:  netsh http delete urlacl url={prefisso}",
-            "Prenotazione dell'indirizzo (urlacl)", MessageBoxButtons.OK, MessageBoxIcon.Information);
-    }
-
     private static bool IsAmministratore()
     {
         using var identita = WindowsIdentity.GetCurrent();
@@ -320,7 +310,8 @@ public sealed partial class MainForm : Form
             Process.Start(new ProcessStartInfo(eseguibile, $"--prefisso \"{_prefisso.Text.Trim()}\"")
             {
                 UseShellExecute = true,
-                Verb = "runas"
+                Verb = "runas",
+                ErrorDialogParentHandle = Handle
             });
             Close();
         }

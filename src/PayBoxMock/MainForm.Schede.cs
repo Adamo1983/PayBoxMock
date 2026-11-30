@@ -279,9 +279,13 @@ public sealed partial class MainForm
                 "Giano chiama sempre http://<IP>/selfcashapi/ sulla porta 80 (443 con https), e la porta non si cambia. " +
                 "Il simulatore ascolta con http.sys sul prefisso " + ServerVne.PrefissoPredefinito + ", che convive con IIS: " +
                 "il «+» vince sull'«*» di IIS solo per quel percorso.\r\n" +
-                "Windows lo permette solo a chi ha la prenotazione dell'indirizzo. Una volta sola, da un prompt aperto come amministratore:\r\n" +
-                "    " + ServerVne.ComandoUrlacl(ServerVne.PrefissoPredefinito) + "\r\n" +
-                "oppure si avvia PayBoxMock come amministratore. Senza, all'avvio compare l'avviso con il comando.\r\n" +
+                "Windows lo permette solo a chi ha la prenotazione dell'indirizzo, da fare una volta sola. Due strade:\r\n" +
+                "  • «Prenotazione ▾» → «Registra l'indirizzo» (o lo stesso pulsante nell'avviso giallo): Windows chiede i permessi " +
+                "di amministratore, PayBoxMock lancia netsh e riavvia il server. La prenotazione resta anche dopo il riavvio del PC.\r\n" +
+                "  • a mano, da un PowerShell aperto come amministratore:\r\n" +
+                "    " + PrenotazioneIndirizzo.ComandoAggiungi(ServerVne.PrefissoPredefinito) + "\r\n" +
+                "Per toglierla: «Prenotazione ▾» → «Togli la prenotazione», o a mano " + PrenotazioneIndirizzo.ComandoTogli(ServerVne.PrefissoPredefinito) + ".\r\n" +
+                "Fatta la prenotazione, PayBoxMock non ha bisogno di girare da amministratore.\r\n" +
                 "Il prefisso " + ServerVne.PrefissoSenzaPrenotazione + " non chiede prenotazioni (Windows lo riserva a tutti), " +
                 "ma va bene solo per un client di prova: Giano il percorso non lo cambia.\r\n\r\n" +
                 "2. GIANO\r\n" +
