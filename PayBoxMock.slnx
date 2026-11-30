@@ -1,7 +1,7 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/PayBoxMock.Core/PayBoxMock.Core.csproj" />
     <Project Path="src/PayBoxMock/PayBoxMock.csproj" />
+    <Project Path="src/PayBoxMock.Core/PayBoxMock.Core.csproj" />
   </Folder>
   <Folder Name="/test/">
     <Project Path="test/ClienteGiano/ClienteGiano.csproj" />
